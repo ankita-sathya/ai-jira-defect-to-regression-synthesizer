@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Jira Defect to Regression Synthesizer</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #555;
+            color: #d4d4d4;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Jira Defect to Regression Synthesizer</h1>
+    <textarea id="input" rows="10" cols="50">
+[
+    {"defect": {"severity": "High", "description": "Engine failure on startup"}},
+    {"defect": {"severity": "Low", "description": "Minor UI glitch"}},
+    {"defect": {"severity": "Medium", "description": "Battery drain issue"}}
+]
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        function prioritizeTests(tests) {
+            return tests.sort((a, b) => {
+                const severityMap = { 'Critical': 3, 'High': 2, 'Medium': 1, 'Low': 0 };
+                const aSeverity = severityMap[a.defect.severity] || 0;
+                const bSeverity = severityMap[b.defect.severity] || 0;
+                return bSeverity - aSeverity;
+            });
+        }
+
+        function synthesizeRegression(tests) {
+            return tests.map((test, i) => ({
+                test_case: `Test ${i + 1}`,
+                description: test.defect.description,
+                priority: prioritizeTests(tests).indexOf(test) + 1
+            }));
+        }
+
+        function run() {
+            const input = document.getElementById('input').value;
+            try {
+                const tests = JSON.parse(input);
+                const prioritized = prioritizeTests(tests);
+                const synthesized = synthesizeRegression(prioritized);
+                document.getElementById('output').textContent = JSON.stringify(synthesized, null, 2);
+            } catch (error) {
+                document.getElementById('output').textContent = 'Error: Invalid JSON input';
+            }
+        }
+
+        document.getElementById('run').addEventListener('click', run);
+        run();
+    </script>
+</body>
+</html>
